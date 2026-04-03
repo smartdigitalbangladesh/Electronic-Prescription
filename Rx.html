@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electronic Prescription System</title>
+<style>
+  :root {
+    --primary-green: #17a26b;      /* প্রিমিয়াম সবুজ */
+    --primary-green-dark: #12875a; /* হোভার শেড */
+    --secondary-green: #3edc8e;    /* গ্রেডিয়েন্ট লাইট */
+    --soft-bg: #f2f6f7;            /* খুব সফট ব্যাকগ্রাউন্ড */
+    --card-bg: #ffffff;
+    --text-dark: #0a2e1d;
+    --text-medium: #385a4d;
+    --border-light: #d9e3e8;
+    --input-border: #c6d5da;
+    --shadow-soft: 0 8px 22px rgba(0, 0, 0, 0.06);
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.09);
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Kalpurush', Arial, sans-serif;
+    background: #F4F9FF
+  }
+
+  /* ---------- HEADER ---------- */
+  header {
+    background: linear-gradient(110deg, var(--primary-green), var(--secondary-green));
+    color: #F4F9FF;
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+  }
+
+  header img {
+    height: 70px;
+    width: 70px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 3px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 14px rgba(255, 255, 255, 0.25);
+  }
+
+  header .title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+
+  /* ---------- MAIN WRAP ---------- */
+  .wrap {
+    display: flex;
+    gap: 24px;
+    padding: 22px;
+  }
+
+  .left, .right {
+    background: #F4F9FF;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    max-height: 87vh;
+    overflow-y: auto;
+    border: 1px solid #eef2f4;
+  }
+
+  .left { width: 32%; }
+  .right { flex: 1; }
+
+  /* ---------- FORM ELEMENTS ---------- */
+  h2 {
+    margin: 0 0 16px 0;
+    color: var(--text-dark);
+    font-weight: 800;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin: 12px 0 6px;
+    color: var(--text-medium);
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    font-size: 15px;
+    background: #fdfefe;
+    transition: all 0.25s ease;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 8px rgba(23, 162, 107, 0.35);
+    background: #fff;
+    outline: none;
+  }
+
+  /* ---------- BUTTON ---------- */
+  .btn {
+    display: inline-block;
+    padding: 11px 20px;
+    background: var(--primary-green);
+    color: #fff;
+    border-radius: 12px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+    box-shadow: 0 4px 12px rgba(23, 162, 107, 0.3);
+  }
+
+  .btn:hover {
+    background: var(--primary-green-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(23, 162, 107, 0.35);
+  }
+
+  .sec-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    border: 1px solid #e5ebef;
+    background: #fafcfd;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+
+  .sec-btn:hover {
+    background: #e8f6ef;
+    border-color: var(--primary-green);
+  }
+
+  /* ---------- PRESCRIPTION AREA ---------- */
+  #prescriptionOutput {
+    min-height: 830px;
+    padding: 22px;
+    border-radius: 14px;
+    background: #d1e8ff;
+    border: 1px solid #e1e6e8;
+    display: flex;
+    gap: 22px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .preview-left {
+    width: 32%;
+    border-right: 1px dashed #d1e8ff;
+    padding-right: 16px;
+  }
+
+  .preview-right {
+    flex: 1;
+    padding-left: 16px;
+  }
+
+  .section-title {
+    font-weight: 700;
+    margin-top: 12px;
+    margin-bottom: 10px;
+    color: var(--text-dark);
+    font-size: 16px;
+  }
+
+  .section-list {
+    font-size: 14px;
+    color: #333;
+    padding-left: 12px;
+  }
+
+  /* ---------- MEDICINE TABLE ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  th {
+    background: var(--primary-green);
+    color: #fff;
+    padding: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  td {
+    border: 1px solid #d7e0e3;
+    padding: 10px 8px;
+    font-size: 14px;
+    background: #fcfdfd;
+  }
+
+  /* ---------- SIGNATURE ---------- */
+   .footer{
+  display: flex;
+  justify-content: space-between; /* বামে Next visit, ডানে Signature */
+  align-items: flex-end;
+  margin-top: 30px;
+}
+
+.next-visit{
+  font-size: 14px;
+}
+
+.sign-box{
+  font-size: 14px;
+  text-align: center;
+}
+
+  /* ---------- MODAL ---------- */
+  #modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+  }
+
+  .modal-card {
+    width: 780px;
+    background: #fff;
+    padding: 26px;
+    border-radius: 16px;
+    max-height: 86vh;
+    overflow: auto;
+    box-shadow: var(--shadow-card);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .close-btn {
+    background: #f1f4f6;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-weight: 600;
+  }
+
+  .close-btn:hover {
+    background: #e1ecee;
+  }
+
+  .history-list {
+    max-height: 360px;
+    overflow: auto;
+    border: 1px solid #e3e8eb;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fafbfc;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:900px) {
+    .wrap { flex-direction: column; }
+    .left { width: 100%; max-height: none; }
+    .right { max-height: none; }
+    #prescriptionOutput { flex-direction: column; }
+    .preview-left {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px dashed #dfe6e3;
+      padding-bottom: 16px;
+    }
+  }
+</style>
+
+
+</head>
+<body>
+
+<header>
+  <img src="picture/farhad1.jpg" alt="doc">
+  <div class="title">Md. Farhad Hossain</div>
+  <div style="margin-Left:auto" class="title">Rx software (আপডেট চলছে)</div>
+  <button class="btn" 
+        style="margin:auto; padding:10px 18px; border-radius:10px; background:#0b6745; font-size:15px"
+        onclick="fullRefresh()">
+  👤➕ New Patient Add 
+</button>
+
+</header>
+
+<div class="wrap">
+  <div class="left">
+    <h2>রোগীর তথ্য (Patient)</h2>
+    <label>Patient ID</label>
+    <input id="pId" />
+
+    <label>নাম</label>
+    <input id="pName" placeholder="রোগীর নাম লিখুন" />
+    <div class="row">
+      <div class="two">
+        <label>বয়স</label>
+        <input id="pAge" type="number" min="0" />
+      </div>
+      <div class="two">
+        <label>লিঙ্গ</label>
+        <select id="pGender"><option value="">নির্বাচন করুন</option><option>Male</option><option>Female</option><option>Others</option></select>
+      </div>
+    </div>
+    <label>ফোন</label>
+    <input id="pPhone" />
+    <label>ঠিকানা</label>
+    <input id="pAddress" />
+    <label>তারিখ</label>
+    <input id="pDate" type="date" />
+
+   
+
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn" onclick="savePrescription()" style="display:flex;align-items:center;gap:6px">
+  <svg width="18" height="18" fill="#fff" viewBox="0 0 24 24">
+    <path d="M6 2a2 2 0 0 0-2 2v18l8-5.33L20 22V4a2 2 0 0 0-2-2z"/>
+  </svg>
+  Save to History
+</button>
+
+	 
+     <button class="btn" style="background:#444" onclick="printPrescription()">🖨️ Print</button>
+
+    </div>
+
+    <h2 style="margin-top:16px">History</h2>
+    <div class="small">রোগীর নাম দিয়ে খুঁজুন</div>
+    <div style="display:flex;gap:8px;margin:8px 0 12px 0">
+      <input id="historySearch" placeholder="রোগীর নাম" />
+      <button class="btn" onclick="searchHistory()">Search</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+
+  </div>
+
+  <div class="right">
+    <h2>Prescription Preview</h2>
+    <div id="prescriptionOutput">
+      <div class="preview-left">
+        <!-- Sections list will render here -->
+      </div>
+      <div class="preview-right">
+        <!-- Medicines and main body will render here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- modal -->
+<div id="modal"><div class="modal-card">
+  <div class="modal-head">
+    <h3 id="modalTitle">Section</h3>
+    <div class="actions">
+      <button class="close-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+  <div id="modalBody" style="margin-top:12px"></div>
+  <div style="margin-top:12px;text-align:right">
+    <button class="btn" id="modalSaveBtn">Save</button>
+  </div>
+</div></div>
+
+<script>
+// --- Data stores ---
+const medicineDatabase = {
+
+'Nimocon 500': {strength: '500 mg', generic: 'Azithromycin', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Adbon': {strength: '500 mg + 200 IU', generic: 'Calcium + Vitamin D3', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Opental 50': {strength: '50 mg', generic: 'Tramadol Hydrochloride', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Acidex 20': {strength: '20 mg', generic: 'Omeprazole', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Neutin 600': {strength: '600 mg', generic: 'Gabapentin', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'AFDC-2 F/C': {strength: '75 mg + 150 mg', generic: 'Isoniazid + Rifampicin', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'AFDC-4 F/C': {strength: '275 mg + 75 mg + 400 mg + 150 mg', generic: 'Ethambutol + Isoniazid + Pyrazinamide + Rifampicin', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'AFDC-3': {strength: '275 mg + 75 mg + 150 mg', generic: 'Ethambutol + Isoniazid + Rifampicin', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Tubutol': {strength: '100 mg', generic: 'Ethambutol', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'AFDCDT-2': {strength: '50 mg + 75 mg', generic: 'Isoniazid + Rifampicin', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'AFDCDT-3': {strength: '50 mg + 150 mg + 75 mg', generic: 'Isoniazid + Pyrazinamide + Rifampicin', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Levetiracetam 250': {strength: '250 mg', generic: 'Levetiracetam', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Levetiracetam 500': {strength: '500 mg', generic: 'Levetiracetam', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Levetiracetam 750': {strength: '750 mg', generic: 'Levetiracetam', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Levetiracetam 1000': {strength: '1000 mg', generic: 'Levetiracetam', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Donepezil Hydrochloride 5': {strength: '5 mg', generic: 'Donepezil Hydrochloride', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Donepezil Hydrochloride 10': {strength: '10 mg', generic: 'Donepezil Hydrochloride', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Cefufine': {strength: '125 mg/5 ml', generic: 'Cefuroxime', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+'Cefufine 500': {strength: '500 mg', generic: 'Cefuroxime', dose: '১+১+১', duration: '৩০', remark: 'আগে বা পরে'},
+
+  'Feridex': {strenth:'Syp', generic:'Ferrous Gluconate 300 mg/5 ml', dose:'১+১+১', duration:'৩০', remark:'পরে'},
+  'Telmedip 5/40': {strenth:'Tab', generic:'Telmisartan 5 mg/Hydrochlorothiazide 40 mg', dose:'১+০+১', duration:'৩০', remark:'পরে'},
+  'Edeloss 20/50': {strenth:'Tab', generic:'Frusemide+Spirolactone', dose:'১+০+১', duration:'৩০', remark:'পরে'},
+  'Rosu 10': {strenth:'Tab', generic:'Rosuvastatin 10 mg', dose:'১+০+০', duration:'৩০', remark:'পরে'},
+  'Rosu 5': {strenth:'Tab', generic:'Rosuvastatin 5 mg', dose:'১+০+০', duration:'৩০', remark:'পরে'},
+  'Resulax 2': {strenth:'Tablet', generic:'Prucalopride Succinate', dose:'১+১+১', duration:'৭ দিন', remark:'খাবারের পরে'}, 
+  'Progut Mups 20': {strenth:'Tablet', generic:'Esomeprazole', dose:'১+০+১', duration:'১০ দিন', remark:'খালি পেটে'}, 
+  'Progut Mups 40': {strenth:'Tablet', generic:'Esomeprazole', dose:'১+০+১', duration:'১০ দিন', remark:'খালি পেটে'}, 
+  'Deflux 10': {strenth:'Tablet', generic:'Domperidone Maleate', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Entacyd plus': {strenth:'Syrup', generic:'Aluminium Hydroxide + Magnesium Hydroxide', dose:'১০ ml ১+১+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Obeliva 10': {strenth:'Tablet', generic:'Obeticholic Acid', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Resiliva 80': {strenth:'Tablet', generic:'Resmetirom', dose:'১+০+০', duration:'৩০ দিন', remark:'রাতে খাবারের পরে'}, 
+  'Resiliva 60': {strenth:'Tablet', generic:'Resmetirom', dose:'১+০+০', duration:'৩০ দিন', remark:'রাতে খাবারের পরে'}, 
+  'Udiliva 150': {strenth:'Tablet', generic:'Ursodeoxycholic Acid', dose:'১+০+১', duration:'৩০ দিন', remark:'খাবারের পরে'},
+  'Udiliva 300': {strenth:'Tablet', generic:'Ursodeoxycholic Acid', dose:'১+০+১', duration:'৩০ দিন', remark:'খাবারের পরে'}, 
+  'Resiliva 100': {strenth:'Tablet', generic:'Resmetirom', dose:'১+০+০', duration:'৩০ দিন', remark:'রাতে খাবারের পরে'},
+  'Semaxen 3': {strenth:'Tablet', generic:'Semaglutide', dose:'১+১+১', duration:'৭ দিন', remark:'খাবারের পরে'},
+  'Semaxen 7': {strenth:'Tablet', generic:'Semaglutide', dose:'১+১+১', duration:'৭ দিন', remark:'খাবারের পরে'},
+  'Heparest 3': {strenth:'Sachet', generic:'L-Ornithine L-Aspartate', dose:'১+১+১', duration:'৫ দিন', remark:'খাবারের পরে'}, 
+  'Evemesa 1gm': {strenth:'Sachet', generic:'Mesalagine', dose:'১+০+১', duration:'৫ দিন', remark:'খাবারের আগে'},
+  'Evemesa 2gm': {strenth:'Sachet', generic:'Mesalagine', dose:'১+০+১', duration:'৫ দিন', remark:'খাবারের আগে'}, 
+  'Olestar 4gm': {strenth:'Sachet', generic:'Cholestyramine Resin', dose:'১+০+১', duration:'৫ দিন', remark:'খাবারের পরে'},
+  'Vironex 0.5': {strenth:'Tablet', generic:'Entecavir', dose:'১+০+১', duration:'চলবে', remark:'খাবারের আগে'}, 
+  'Vironex 1': {strenth:'Tablet', generic:'Entecavir', dose:'১+০+১', duration:'চলবে', remark:'খাবারের আগে'}, 
+  'Velpanex 400mg+100mg': {strenth:'Tablet', generic:'Soposbuvir & Velpatasvir', dose:'১+০+০', duration:'৮৪ দিন', remark:'খাবারের পরে'},
+  'Covirin 200': {strenth:'Tablet', generic:'Ribavirin', dose:'১+০+১', duration:'৭ দিন', remark:'খাবারের পরে'}, 
+  'Nexataf 25': {strenth:'Tablet', generic:'Tenofovir Alafenamide', dose:'১+০+০', duration:'চলবে', remark:'খাবারের আগে'},
+  'Panzest 25,000': {strenth:'Capsule', generic:'Pancreatin', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের আগে'}, 
+  'Panzest 10,000': {strenth:'Capsule', generic:'Pancreatin', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের আগে'}, 
+  'Lenvaxen 4': {strenth:'Capsule', generic:'Lenvatinib', dose:'১+০+১', duration:'চলবে', remark:'খাবারের পরে'},
+  'Lenvaxen 10': {strenth:'Capsule', generic:'Lenvatinib', dose:'১+০+১', duration:'চলবে', remark:'খাবারের পরে'}, 
+  'Zo mups 20': {strenth:'Tablet', generic:'Esomeprazole', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'},
+  'Zo mups 40': {strenth:'Tablet', generic:'Esomeprazole', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'},
+  'Itokine 50': {strenth:'Tablet', generic:'Itopride Hydrochoride', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'}, 
+  'Candifast SB 65': {strenth:'Capsule', generic:'Itraconazole', dose:'১+০+১', duration:'৭ দিন', remark:'খাবারের পরে'}, 
+  'Canvo 200': {strenth:'Tablet', generic:'Voriconazole', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'},
+  'Neuroxen': {strenth:'Tablet', generic:'Vi.B1+Vi.B6+Vi.B12', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Terbixen 250': {strenth:'Tablet', generic:'Terbixen 250 mg', dose:'১+০+১', duration:'৭ দিন', remark:'খাবারের পরে'}, 
+  'Liposem 2': {strenth:'Tablet', generic:'Saroglitazar', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Sarozar 2': {strenth:'Tablet', generic:'Saroglitazar', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Pico Plus 10': {strenth:'Tablet', generic:'Pico Plus 10 mg', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Pico Plus': {strenth:'Syrup', generic:'Sudium Picosulfate', dose:'১০ ml ১+১+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Q fit 25': {strenth:'Tablet', generic:'Q Fit 25 mg', dose:'১+০+০', duration:'৩০ দিন', remark:'রাতে খাবারের পরে'}, 
+  'Q fit 100': {strenth:'Tablet', generic:'Q Fit 100 mg', dose:'১+০+০', duration:'৩০ দিন', remark:'রাতে খাবারের পরে'}, 
+  'Q fit XR50': {strenth:'Tablet', generic:'Q Fit XR 50 mg', dose:'১+০+০', duration:'৩০ দিন', remark:'রাতে খাবারের পরে'},
+  'Florest 50': {strenth:'Tablet', generic:'Florest 50 mg', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Florest 100': {strenth:'Tablet', generic:'Florest 100 mg', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Fineron 10': {strenth:'Tablet', generic:'Fineron 10 mg', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Gefan 45': {strenth:'Tablet', generic:'Gefan 45 mg', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Renofix 20': {strenth:'Tablet', generic:'Roxadustat', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Renofix 50': {strenth:'Tablet', generic:'Roxadustat', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Renofix 70': {strenth:'Tablet', generic:'Roxadustat', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Renofix 100': {strenth:'Tablet', generic:'Roxadustat', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Daprostat 2': {strenth:'Tablet', generic:'Daprodustat', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Daprostat 4': {strenth:'Tablet', generic:'Daprodustat', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'},
+  'Daprostat 6': {strenth:'Tablet', generic:'Daprodustat', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Adimod 400': {strenth:'Tablet', generic:'Pidotimod', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'},
+  'Roxtal XP 250': {strenth:'Tablet', generic:'Cefuroxime+Clavulanic Acid', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'},
+  'Roxtal XP 500': {strenth:'Tablet', generic:'Cefuroxime+Clavulanic Acid', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'},
+  'Olixar 5': {strenth:'Tablet', generic:'Olixar 5 mg', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'},
+  'Olixar 10': {strenth:'Tablet', generic:'Olixar 10 mg', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'}, 
+  'Olixar 20': {strenth:'Tablet', generic:'Olixar 20 mg', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'}, 
+  'Sinlair 10': {strenth:'Tablet', generic:'Sinlair 10 mg', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Bilxen 20': {strenth:'Tablet', generic:'Bilxen 20 mg', dose:'১+০+১', duration:'১৫ দিন', remark:'খাবারের পরে'}, 
+  'Deflaxen': {strenth:'Tablet', generic:'Deflaxen', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'}, 
+  'menaril 10': {strenth:'Tablet', generic:'Betahistine Dihydrochloride', dose:'১+০+১', duration:'১০ দিন', remark:'রাতে খাবারের পরে'},
+  'Triptan 10': {strenth:'Tablet', generic:'Tadalafil', dose:'১+০+১', duration:'১০ দিন', remark:'খাবারের পরে'},
+  'Pylotrip Strip': {strenth:'Strip', generic:'Amoxicillin+Clarithromycin+Rabeprazole+Sodium Kit', dose:'১+০+১', duration:'৭ দিন', remark:'খাবারের পরে'},
+  'Losectil 20': {strenth:'Tab', generic:'Esomeprazole 20 mg', dose:'১+০+০', duration:'১৫ দিন', remark:''},
+  'Sergel 20': { strenth:'Tab', generic:'Esomeprazole', dose:'১+১+০', duration:'৫ দিন', remark:'প্রয়োজনে' }, 
+  'Sergel 40': { strenth:'Tab', generic:'Esomeprazole', dose:'১+১+০', duration:'৫ দিন', remark:'প্রয়োজনে' }, 
+  'Sergel MUPS 20': { strenth:'Tab', generic:'Esomeprazole (MUPS)', dose:'১+১+০', duration:'৫ দিন', remark:'প্রয়োজনে' },
+  'Sergel MUPS 40': { strenth:'Tab', generic:'Esomeprazole (MUPS)', dose:'১+১+০', duration:'৫ দিন', remark:'প্রয়োজনে' },
+  'Omidon 10': { strenth:'Tab', generic:'Domperidone', dose:'১+১+১', duration:'৫ দিন', remark:'' }, 
+  'Etorix 90': { strenth:'Tab', generic:'Etoricoxib', dose:'১+০+১', duration:'৫ দিন', remark:'' },
+  'Telmipres 40': { strenth:'Tab', generic:'Telmisartan', dose:'১+০+০', duration:'৩০ দিন', remark:'' },
+  'Telmipres 20': { strenth:'Tab', generic:'Telmisartan', dose:'১+০+০', duration:'৩০ দিন', remark:'' },
+  'Rosuvas 10': { strenth:'Tab', generic:'Rosuvastatin', dose:'০+০+১', duration:'৩০ দিন', remark:'রাতে' }, 
+  'Beklo 5': { strenth:'Tab', generic:'Amlodipine', dose:'১+০+০', duration:'৩০ দিন', remark:'' },
+  'Rocovas 10': { strenth:'Tab', generic:'Rosuvastatin', dose:'০+০+১', duration:'৩০ দিন', remark:'রাতে' },
+  'Linatab M 2.5/500': { strenth:'Tab', generic:'Linagliptin + Metformin', dose:'১+০+১', duration:'৩০ দিন', remark:'খাবারের পরে' },
+  'Telmivas AM 5/80': { strenth:'Tab', generic:'Amlodipine + Telmisartan', dose:'১+০+০', duration:'৩০ দিন', remark:'' },
+  'Azmasol Inhaler': { strenth:'Inhaler', generic:'Salbutamol', dose:'প্রয়োজনে', duration:'', remark:'' },
+  'Domilux 10': { strenth:'Tab', generic:'Domperidone', dose:'১+১+১', duration:'৫ দিন', remark:'' },
+  'Mezoxia 160': { strenth:'Tab', generic:'Mesalamine', dose:'১+০+১', duration:'১৪ দিন', remark:'' },
+  'Rifaximax 200': { strenth:'Tab', generic:'Rifaximin', dose:'১+১+১', duration:'৫ দিন', remark:'' },
+  'Bizoran 5/20': { strenth:'Tab', generic:'Amlodipine + Olmesartan', dose:'১+০+০', duration:'৩০ দিন', remark:'' }, 
+  'Nintoin SR 100': { strenth:'Cap', generic:'Nitrofurantoin (SR)', dose:'১+০+১', duration:'৭ দিন', remark:'' }, 
+  'Maxpro MUPS 20': { strenth:'Tab', generic:'Esomeprazole (MUPS)', dose:'১+০+০', duration:'১৪ দিন', remark:'খাবারের আগে' },
+  'Motigut 10': { strenth:'Tab', generic:'Domperidone', dose:'১+১+১', duration:'৫ দিন', remark:'' }, 
+  'Zinc B': { strenth:'Syrup', generic:'Zinc Sulfate', dose:'৫ মি.লি.', duration:'১০ দিন', remark:'' },
+  'Fexo 120': { strenth:'Tab', generic:'Fexofenadine', dose:'০+০+১', duration:'১০ দিন', remark:'' },
+  'Othera 20': { strenth:'Tab', generic:'Esomeprazole', dose:'১+০+০', duration:'১৪ দিন', remark:'খাবারের আগে' }, 
+  'Thyrox 25': { strenth:'Tab', generic:'Levothyroxine Sodium', dose:'১+০+০', duration:'৩০ দিন', remark:'সকালে খালি পেটে' }, 
+  'Nexum MUPS 20': { strenth:'Tab', generic:'Esomeprazole (MUPS)', dose:'১+০+০', duration:'১৪ দিন', remark:'খাবারের আগে' }, 
+  'Esonix M 20': { strenth:'Cap', generic:'Esomeprazole + Domperidone', dose:'১+০+০', duration:'১৪ দিন', remark:'খাবারের আগে' }, 
+  'Uromax 0.4': { strenth:'Cap', generic:'Tamsulosin Hydrochloride', dose:'০+০+১', duration:'৩০ দিন', remark:'রাতে' },
+  'Utramal RTD 50': { strenth:'Tab', generic:'Tramadol Hydrochloride', dose:'১+১+১', duration:'৫ দিন', remark:'ব্যথায়' }, 
+  'Maxsulin 30/70': { strenth:'Injection', generic:'Human Insulin (30% Regular + 70% Isophane)', dose:'ডাক্তারের পরামর্শ অনুযায়ী', duration:'', remark:'SC' },
+  'Paracetamol 500': {strenth:'Tab', generic:'Paracetamol', dose:'১+১+০', duration:'৫ দিন', remark:'প্রয়োজনে'}, 
+  'Amoxicillin 500': {strenth:'Cap', generic:'Amoxicillin 500 mg', dose:'১+০+১', duration:'৫ দিন', remark:''},
+  'Resulax 1': {strenth:'Tab', generic:'Prucalopride Succinate', dose:'১+১+১', duration:'৭', remark:'পরে'},
+  'Arlin 400': { strenth: 'Tab', generic: 'Linezolid', dose: '১+০+১', duration: '৩০', remark: 'আগে বা পরে' },
+  'Arlin 600': { strenth: 'Tab', generic: 'Linezolid', dose: '১+০+১', duration: '৩০', remark: 'আগে বা পরে' },
+  'Arlin 100mg/5ml': { strenth: 'Syp', generic: 'Linezolid', dose: '১ চামিচ', duration: '৩০', remark: 'আগে বা পরে' },
+  'Arlin 2mg/ml': { strenth: 'IV Infusion', generic: 'Linezolid', dose: '১ চামিচ', duration: '৩০', remark: 'আগে বা পরে' },
+  'Linatab M 2.5/500 mg': { strenth: 'Tab', generic: 'Linagliptin + Metformin Hydrochloride', dose: '০+১+০', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Linatab M 2.5/850 mg': { strenth: 'Tab', generic: 'Linagliptin + Metformin Hydrochloride', dose: '০+১+০', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Linatab M 2.5/1000 mg': { strenth: 'Tab', generic: 'Linagliptin + Metformin Hydrochloride', dose: '০+১+০', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Linatab M 2.5/1000 mg ER': { strenth: 'ER Tab', generic: 'Linagliptin + Metformin Hydrochloride', dose: '০+১+০', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Linatab M 5/1000 mg': { strenth: 'ER Tab', generic: 'Linagliptin + Metformin Hydrochloride', dose: '০+১+০', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Fusid 40 mg': { strenth: 'Tab', generic: 'Furosemide', dose: '০+১+০', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Fusid 20 mg /2ml': { strenth: 'Inj', generic: 'Furosemide', dose: '০+০+০', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Telmivas AM 5/80mg': { strenth: 'Tab', generic: 'Amlodipine besilate+ Telmisartan', dose: '০+০+১', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Telmivas AM 5/40mg': { strenth: 'Tab', generic: 'Amlodipine besilate+ Telmisartan', dose: '০+০+১', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Progut Mups 20mg': { strenth: 'Tab', generic: 'Esomeprazole', dose: '১+০+১', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Progut Mups 40mg': { strenth: 'Tab', generic: 'Esomeprazole', dose: '১+০+১', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Deflux 10mg': { strenth: 'Tab', generic: 'Domperidone Maleate', dose: '১+১+১', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Deflux 5mg/5ml': { strenth: 'Syp', generic: 'Domperidone Maleate', dose: '১ চামিচ_দুইবার', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Deflux 5mg/ml': { strenth: 'Drops', generic: 'Domperidone Maleate', dose: '৫ ফোটা_দুইবার', duration: 'চলবে', remark: 'আগে বা পরে' },
+  'Tryptin 10mg': { strenth: 'Tab', generic: 'Amitriptylin Hydro', dose: '১ চামিচ_দুইবার', duration: 'চলবে', remark: 'আগে বা পরে' }
+
+};
+
+const prescriptionData = {
+  CO:[
+  "DM",
+  "HTN",
+  "IHD",
+  "Raised SGPT",
+  "Dyspepsia",
+  "Feeling of incomplete evacuation",
+  "Abdominal burning",
+  "Constipation",
+  "Palpitation",
+  "Sleep Disturbance",
+  "Abdominal pain",
+  "Swelling face",
+  "Gas improved",
+  "Chest Burning",
+  "Abdominal bloating",
+  "Head discomford",
+  "Borborygmi",
+  "Losse motion (4-6 times/day)",
+  "Fibroscan of liver: kPa 6.5 & CAP 202",
+"S. ALT ( SGPT): 178",
+"NASH",
+"Fatty liver disease",
+"DM",
+"IHD",
+"HTN",
+"MASLD",
+"RBS",
+"FBS",
+],
+
+  HO:[
+  "DM",
+  "HTN",
+  "IHD",
+  "Raised SGPT",
+  "Dyspepsia",
+  "Feeling of incomplete evacuation",
+  "Abdominal burning",
+  "Constipation",
+  "Palpitation",
+  "Sleep Disturbance",
+  "Abdominal pain",
+  "Swelling face",
+  "Gas improved",
+  "Chest Burning",
+  "Abdominal bloating",
+  "Head discomford",
+  "Borborygmi",
+  "Losse motion (4-6 times/day)",
+    "Weight :78 Kg",
+  "Height: 5 ft 6 in",
+  "BP: 115/ 75 mmHg",
+  "Raised ALT",
+"Wants to go abroad",
+"CRP- Normal",
+"S. TSH - Normal",
+"SGPT - Increased",
+"S. Lipid profile - DL",
+"S. Creatinine- Normal",
+"USG of W/A - Cystitis",
+"Urine R/E - Normal",
+"HBsAg- Negative",
+"Foreign work- Malaysia",
+"Smoking",
+"T4- Normal",
+"PUD",
+"Fibroscan of liver: kPa 6.5 & CAP 202",
+"S. ALT ( SGPT): 178",
+"NASH",
+"Fatty liver disease",
+"DM",
+"IHD",
+"HTN",
+"MASLD",
+"RBS",
+"FBS",
+],
+  OE:[
+  "DM",
+  "HTN",
+  "IHD",
+  "Raised SGPT",
+  "Dyspepsia",
+  "Feeling of incomplete evacuation",
+  "Abdominal burning",
+  "Constipation",
+  "Palpitation",
+  "Sleep Disturbance",
+  "Abdominal pain",
+  "Swelling face",
+  "Gas improved",
+  "Chest Burning",
+  "Abdominal bloating",
+  "Head discomford",
+  "Borborygmi",
+  "Losse motion (4-6 times/day)",
+  "Weight :78 Kg",
+  "Height: 5 ft 6 in",
+  "BP: 115/ 75 mmHg",
+  "Raised ALT",
+"Wants to go abroad",
+"CRP- Normal",
+"S. TSH - Normal",
+"SGPT - Increased",
+"S. Lipid profile - DL",
+"S. Creatinine- Normal",
+"USG of W/A - Cystitis",
+"Urine R/E - Normal",
+"HBsAg- Negative",
+"Foreign work- Malaysia",
+"Smoking",
+"T4- Normal",
+"PUD",
+"Fibroscan of liver: kPa 6.5 & CAP 202",
+"S. ALT ( SGPT): 178",
+"NASH",
+"Fatty liver disease",
+"DM",
+"IHD",
+"HTN",
+"MASLD",
+"RBS",
+"FBS",
+],
+  Diagnosis:[
+  "DM",
+  "HTN",
+  "IHD",
+  "Raised SGPT",
+  "Dyspepsia",
+  "Feeling of incomplete evacuation",
+  "Abdominal burning",
+  "Constipation",
+  "Palpitation",
+  "Sleep Disturbance",
+  "Abdominal pain",
+  "Swelling face",
+  "Gas improved",
+  "Chest Burning",
+  "Abdominal bloating",
+  "Head discomford",
+  "Borborygmi",
+  "Losse motion (4-6 times/day)",
+    "Weight :78 Kg",
+  "Height: 5 ft 6 in",
+  "BP: 115/ 75 mmHg",
+  
+ "Raised ALT",
+"Wants to go abroad",
+"CRP- Normal",
+"S. TSH - Normal",
+"SGPT - Increased",
+"S. Lipid profile - DL",
+"S. Creatinine- Normal",
+"USG of W/A - Cystitis",
+"Urine R/E - Normal",
+"HBsAg- Negative",
+"Foreign work- Malaysia",
+"Smoking",
+"T4- Normal",
+"PUD",
+
+"Fibroscan of liver: kPa 6.5 & CAP 202",
+"S. ALT ( SGPT): 178",
+"NASH",
+"Fatty liver disease",
+"DM",
+"IHD",
+"HTN",
+"MASLD",
+"RBS",
+"FBS",
+],
+  Investigation:["s. Iron Profile","USG Of Whole Abdomen","S. Creatinine","RBS","FBS","Widal Test","Upper GI Endoscopy","S. TSH","T3","T4","HB Electrophoresis", "CBC","CRP", "Urine For R/M/E", "SGPT","HBsAg","Fibroscan of liver = CAP","HbA1c","Uric Acid","ECG","Full Colonoscopy",],
+  Endoscopy:["এন্ডোসকপি পরীক্ষার জন্য পরামর্শঃ","সম্পূর্ণ খালি পেটে আসবেন।","৬-৮ ঘন্টা কিছু খাবেন না।","পানিও খাওয়া যাবেনা।","Rest","Rest","Rest","Rest","Rest","Rest","Rest","Rest","Rest","Drink water","Avoid spicy food"],
+  Upodesh:["ফ্যাটিলিভার রোগীর জন্য পরামর্শঃ","প্রতিদিন ৩০মি. জোরে জোরে হাঁটবেন (কমপক্ষে ৩ কি.মি.)।","দিনে ২ বেলা রুটি খাবেন (২-৩ টা), ১ বেলা ভাত।","গরুর মাংস, খাসির মাংস, ডিমের কুসুম, কলিজা, চিংড়ি খাবেন না।","IBS (D) রোগীর জন্য পরামর্শঃ","দুধ বা দুধের তৈরী কোন খাবার খাবেন না।","রুটি বা আটার তৈরী কোন খাবার খাবেন না।","পাতা জাতীয় শাক-সবজি খাবেন না।","চর্বিযুক্ত খাবার, চকলেট, চা, কফি খাবেন না।","ধূমপান পরিহার করুন।","ঢিলেঢালা পোশাক পরবেন। টাইট (আঁটসাট) জামাকাপড় পরবেন না।","মাথার দিকে একটু উচু রেখে ঘুমাবেন (প্রয়োজনে ২টা বালিশ দিয়ে) ","খাবার পরে কমপক্ষে ২ ঘন্টা পরে ঘুমাতে যাবেন।","ওজন নিয়ন্ত্রণ করুন।","GERD রোগীর জন্য পরামর্শ:-"," চর্বিযুক্ত খাবার, চকলেট, চা, কফি খাবেন না।","ধূমপান পরিহার করুন।","ঢিলেঢালা পোশাক পরবেন। টাইট (আঁটসাট) জামাকাপড় পরবেন না।","মাথার দিকে একটু উচু রেখে ঘুমাবেন (প্রয়োজনে ২টা বালিশ দিয়ে) খাবার পরে কমপক্ষে ২ ঘন্টা পরে ঘুমাতে যাবেন।","ওজন নিয়ন্ত্রণ করুন।","আলাদা ডায়েট মানুন"],
+  medicines:Array.from({length:20},()=>({brand:'',strenth:'',generic:'',dose:'',duration:'',remark:''})),
+  selectedCO:[],selectedHO:[],selectedOE:[],selectedDiagnosis:[],selectedInvestigation:[],selectedEndoscopy:[],selectedUpodesh:[]
+};
+
+let currentModal = null;
+let patientInfo = {};
+
+// Utility: render prescription (updated)
+function arrToStr(a){
+  if(!Array.isArray(a)) return '-';
+  
+  // Filter out empty strings or ×
+  const clean = a
+    .map(v => (v ?? '').toString().trim()) // null বা undefined handle
+    .filter(v => v !== '' && v !== '×');  // খালি বা × remove
+
+  if(!clean.length) return '-';
+
+  return '<ul style="margin:4px 0 4px 16px;padding:0">' +
+    clean.map(v => `<li>${v}</li>`).join('') +
+  '</ul>';
+}
+
+
+function renderPrescription(){
+  const out = document.getElementById('prescriptionOutput');
+  const left = out.querySelector('.preview-left');
+  const right = out.querySelector('.preview-right');
+
+  // LEFT: sections list
+  left.innerHTML = `
+  <div class="section-title">
+    *Chief Complain
+    <span style="cursor:pointer;color:#0b6745;font-size:13px"
+      onclick="openModal('Chief Complain')">✏️</span>
+  </div>
+  <div class="section-list">${arrToStr(prescriptionData.selectedCO)}</div>
+
+  <div class="section-title">
+    *Patient History
+    <span style="cursor:pointer;color:#0b6745;font-size:13px"
+      onclick="openModal('Patient History')">✏️</span>
+  </div>
+  <div class="section-list">${arrToStr(prescriptionData.selectedHO)}</div>
+
+  <div class="section-title">
+    *On Examinations
+    <span style="cursor:pointer;color:#0b6745;font-size:13px"
+      onclick="openModal('On Examinations')">✏️</span>
+  </div>
+  <div class="section-list">${arrToStr(prescriptionData.selectedOE)}</div>
+
+  <div class="section-title">
+    *Diagnosis
+    <span style="cursor:pointer;color:#0b6745;font-size:13px"
+      onclick="openModal('Diagnosis')">✏️</span>
+  </div>
+  <div class="section-list">${arrToStr(prescriptionData.selectedDiagnosis)}</div>
+
+  <div class="section-title">
+    *Investigation
+    <span style="cursor:pointer;color:#0b6745;font-size:13px"
+      onclick="openModal('Investigation')">✏️</span>
+  </div>
+  <div class="section-list">${arrToStr(prescriptionData.selectedInvestigation)}</div>
+
+  <div class="section-title">
+    *Endoscopy
+    <span style="cursor:pointer;color:#0b6745;font-size:13px"
+      onclick="openModal('Endoscopy')">✏️</span>
+  </div>
+  <div class="section-list">${arrToStr(prescriptionData.selectedEndoscopy)}</div>
+
+  <div class="section-title">
+    *উপদেশ
+    <span style="cursor:pointer;color:#0b6745;font-size:13px"
+      onclick="openModal('উপদেশ')">✏️</span>
+  </div>
+  <div class="section-list">${arrToStr(prescriptionData.selectedUpodesh)}</div>
+  
+  <div class="section-title">
+    *Medicines
+    <span style="cursor:pointer;color:#0b6745;font-size:13px"
+      onclick="openModal('Medicines')">✏️</span>
+  </div>
+  <div class="section-list">${arrToStr(prescriptionData.selectedMedicines)}</div>
+`;
+
+
+
+  // RIGHT: header + medicines
+  if(!patientInfo.name){
+    right.innerHTML = '<div class="small" style="color:#b32424">Left panel থেকে Patient Info fill করে Submit দিন।</div>';
+    return;
+  }
+
+  // build med table
+  let medTable = '<table class="med-table"><thead><tr><th>ক্র</th><th>Brand</th><th>Strength</th><th>Generic</th><th>Dose</th><th>Days</th><th>Remark</th></tr></thead><tbody>';
+  prescriptionData.medicines.forEach((m,i)=>{
+    if(m.brand||m.generic||m.dose||m.duration||m.remark) medTable += `<tr><td>${i+1}</td><td>${escapeHtml(m.brand)}</td><td>${escapeHtml(m.strenth)}</td><td>${escapeHtml(m.generic)}</td><td>${escapeHtml(m.dose)}</td><td>${escapeHtml(m.duration)}</td><td>${escapeHtml(m.remark)}</td></tr>`;
+  });
+  medTable += '</tbody></table>';
+
+  right.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--green);padding-bottom:8px;margin-bottom:12px">
+    <div style="margin-bottom:8px">
+  <strong style="font-size:15px; font-weight:700;">
+    Patient ID: ${escapeHtml(patientInfo.id)}
+	| Patient: ${escapeHtml(patientInfo.name)}
+	 
+  </strong>
+  | Age: ${escapeHtml(patientInfo.age)}
+  | Address: ${escapeHtml(patientInfo.address)}
+  | Gender: ${escapeHtml(patientInfo.gender)}
+  | Phone: ${escapeHtml(patientInfo.phone)}
+  | Date: ${escapeHtml(patientInfo.date)}
+   | Time: ${escapeHtml(patientInfo.time)}
+  
+</div>
+
+
+    </div>
+    <div style="margin-top:6px"><h4>Medicines</h4>${medTable}</div>
+
+  `;
+}
+
+function escapeHtml(s){ if(!s) return ''; return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]}) }
+
+// --- Patient form handling ---
+const pId = document.getElementById('pId');
+const pName = document.getElementById('pName');
+const pAge = document.getElementById('pAge');
+const pGender = document.getElementById('pGender');
+const pPhone = document.getElementById('pPhone');
+const pAddress = document.getElementById('pAddress');
+const pDate = document.getElementById('pDate');
+
+function generatePatientId(){
+  const h = JSON.parse(localStorage.getItem('prescriptionHistory')||'[]');
+  return 'P'+String(h.length+1).padStart(3,'0');
+}
+function savePatientInfo(){
+  patientInfo = {id:pId.value||generatePatientId(), name:pName.value.trim(), age:pAge.value, gender:pGender.value, phone:pPhone.value, address:pAddress.value, date:pDate.value || new Date().toISOString().slice(0,10), time:new Date().toLocaleTimeString('bn-BD',{hour12:false})};
+  pId.value = patientInfo.id;
+  renderPrescription();
+}
+[pName,pAge,pGender,pPhone,pAddress,pDate].forEach(el=>el.addEventListener('change',savePatientInfo));
+window.addEventListener('load',()=>{ pId.value = generatePatientId(); savePatientInfo(); });
+
+								// --- Modal content generator ---
+						function openModal(type){
+						  currentModal = type;
+						  const modalTitle = document.getElementById('modalTitle');
+						  const body = document.getElementById('modalBody');
+						  const saveBtn = document.getElementById('modalSaveBtn');
+
+						  modalTitle.innerText = type;
+						  body.innerHTML = '';
+
+						  if(['Chief Complain','Patient History','On Examinations','Diagnosis','Investigation','Endoscopy','উপদেশ'].includes(type)){
+							const dataKey = mapKey(type);
+							const items = prescriptionData[dataKey];
+
+							// ✅ TEMP selected (final হবে Save এ)
+							let tempSelected = [...prescriptionData['selected' + dataKey]];
+
+							// ---------- LIST ----------
+							let html = `
+							  <div id="itemsBox"
+								style="max-height:300px;overflow:auto;padding:6px;
+								border:1px solid #f0f3f2;border-radius:8px;margin-bottom:8px">
+							`;
+
+							items.forEach((it,i)=>{
+							  html += `
+								<label style="display:block;margin:6px 0">
+								  <input type="checkbox" data-i="${i}" ${tempSelected.includes(it)?'checked':''}>
+								  ${it}
+								  <button data-i="${i}" class="delItem"
+									style="margin-left:8px;background:none;border:none;color:#c12;cursor:pointer">×</button>
+								</label>
+							  `;
+							});
+
+							html += `</div>`;
+
+							// ---------- INPUT ----------
+							html += `
+							  <input id="modalNewItem" placeholder="নতুন আইটেম লিখুন..."
+								style="padding:8px;border-radius:6px;border:1px solid #ddd;width:100%" autocomplete="off">
+
+							  <div id="suggestions"
+								style="border:1px solid #ddd;border-top:none;max-height:100px;
+								overflow:auto;display:none;"></div>
+
+							  <div style="margin-top:8px;text-align:right">
+								<button class="btn" id="addNewBtn">Add</button>
+							  </div>
+							`;
+
+							body.innerHTML = html;
+
+							const newItemInput = document.getElementById('modalNewItem');
+							const suggestionsBox = document.getElementById('suggestions');
+							const itemsBox = document.getElementById('itemsBox');
+
+							// ---------- SUGGESTIONS ----------
+							newItemInput.oninput = ()=>{
+							  const val = newItemInput.value.trim().toLowerCase();
+							  suggestionsBox.innerHTML = '';
+
+							  if(!val){
+								suggestionsBox.style.display='none';
+								return;
+							  }
+
+							  const matches = items.filter(it=>it.toLowerCase().includes(val));
+							  matches.forEach(m=>{
+								const div = document.createElement('div');
+								div.style.padding='4px 6px';
+								div.style.cursor='pointer';
+								div.innerText = m;
+
+								div.onclick = ()=>{
+								  newItemInput.value = m;
+								  suggestionsBox.style.display='none';
+								};
+
+								suggestionsBox.appendChild(div);
+							  });
+
+							  suggestionsBox.style.display = matches.length ? 'block' : 'none';
+							};
+
+							// ---------- CHECKBOX CHANGE ----------
+							body.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+							  cb.onchange = ()=>{
+								const item = items[cb.dataset.i];
+								if(cb.checked){
+								  if(!tempSelected.includes(item)) tempSelected.push(item);
+								}else{
+								  tempSelected = tempSelected.filter(x=>x!==item);
+								}
+							  };
+							});
+
+							// ---------- DELETE ----------
+							body.querySelectorAll('.delItem').forEach(btn=>{
+							  btn.onclick = ()=>{
+								const idx = btn.dataset.i;
+								if(confirm('মুছে ফেলতে চান?')){
+								  const item = items[idx];
+								  items.splice(idx,1);
+								  tempSelected = tempSelected.filter(x=>x!==item);
+								  openModal(type); // refresh
+								}
+							  };
+							});
+
+							// ---------- ADD NEW ITEM ----------
+							document.getElementById('addNewBtn').onclick = ()=>{
+							  const v = newItemInput.value.trim();
+							  if(!v) return;
+
+							  if(!items.includes(v)) items.push(v);
+							  if(!tempSelected.includes(v)) tempSelected.push(v);
+
+							  const i = items.length - 1;
+
+							  const label = document.createElement('label');
+							  label.style.display='block';
+							  label.style.margin='6px 0';
+							  label.innerHTML = `
+								<input type="checkbox" data-i="${i}" checked>
+								${v}
+								<button data-i="${i}" class="delItem"
+								  style="margin-left:8px;background:none;border:none;color:#c12;cursor:pointer">×</button>
+							  `;
+
+							  itemsBox.appendChild(label);
+
+							  // checkbox bind
+							  label.querySelector('input').onchange = (e)=>{
+								if(e.target.checked){
+								  if(!tempSelected.includes(v)) tempSelected.push(v);
+								}else{
+								  tempSelected = tempSelected.filter(x=>x!==v);
+								}
+							  };
+
+							  // delete bind
+							  label.querySelector('.delItem').onclick = ()=>{
+								if(confirm('মুছে ফেলতে চান?')){
+								  const idx = items.indexOf(v);
+								  if(idx>-1) items.splice(idx,1);
+								  tempSelected = tempSelected.filter(x=>x!==v);
+								  label.remove();
+								}
+							  };
+
+							  newItemInput.value='';
+							  suggestionsBox.style.display='none';
+							};
+
+							// ---------- SAVE ----------
+							saveBtn.onclick = ()=>{
+							  prescriptionData['selected' + dataKey] = tempSelected;
+							  closeModal();
+							  renderPrescription();
+							};
+
+
+  } else if(type==='Medicines'){
+    // build table of 20 medicines with autofill
+    let html = `<table style="width:100%;border-collapse:collapse"><thead><tr><th>ক্র</th><th>Brand</th><th>Strength</th><th>Generic</th><th>Dose</th><th>Days</th><th>Remark</th><th>Action</th></tr></thead><tbody>`;
+    prescriptionData.medicines.forEach((m,i)=>{
+      html += `<tr><td style="text-align:center">${i+1}</td>
+        <td><input class="med-input" data-i="${i}" data-field="brand" list="brandList" value="${escapeHtml(m.brand)}"></td>
+        <td><input class="med-input" data-i="${i}" data-field="strenth" value="${escapeHtml(m.strenth)}"></td>
+        <td><input class="med-input" data-i="${i}" data-field="generic" value="${escapeHtml(m.generic)}"></td>
+        <td><input class="med-input" data-i="${i}" data-field="dose" value="${escapeHtml(m.dose)}"></td>
+        <td><input class="med-input" data-i="${i}" data-field="duration" value="${escapeHtml(m.duration)}"></td>
+        <td><input class="med-input" data-i="${i}" data-field="remark" value="${escapeHtml(m.remark)}"></td>
+        <td style="text-align:center"><button class="close-btn" data-i="${i}">Clear</button></td>
+      </tr>`
+    });
+    html += `</tbody></table>`;
+    html += `<datalist id="brandList">${Object.keys(medicineDatabase).map(k=>`<option value="${k}">`).join('')}</datalist>`;
+    body.innerHTML = html;
+
+    // attach events
+    body.querySelectorAll('input.med-input').forEach(inp=>{
+      inp.oninput = (e)=>{
+        const i = e.target.dataset.i; const f = e.target.dataset.field; const v = e.target.value;
+        prescriptionData.medicines[i][f] = v;
+        if(f==='brand'){
+          const found = Object.keys(medicineDatabase).find(k=>k.toLowerCase()===v.toLowerCase());
+          if(found){ const info = medicineDatabase[found];
+            prescriptionData.medicines[i].strenth = info.strenth || '';
+            prescriptionData.medicines[i].generic = info.generic || '';
+            prescriptionData.medicines[i].dose = info.dose || '';
+            prescriptionData.medicines[i].duration = info.duration || '';
+            prescriptionData.medicines[i].remark = info.remark || '';
+            // update inputs
+            const s = body.querySelector(`input[data-i="${i}"][data-field="strenth"]`);
+            const g = body.querySelector(`input[data-i="${i}"][data-field="generic"]`);
+            const d = body.querySelector(`input[data-i="${i}"][data-field="dose"]`);
+            const du = body.querySelector(`input[data-i="${i}"][data-field="duration"]`);
+            const r = body.querySelector(`input[data-i="${i}"][data-field="remark"]`);
+            if(s) s.value = prescriptionData.medicines[i].strenth;
+            if(g) g.value = prescriptionData.medicines[i].generic;
+            if(d) d.value = prescriptionData.medicines[i].dose;
+            if(du) du.value = prescriptionData.medicines[i].duration;
+            if(r) r.value = prescriptionData.medicines[i].remark;
+          }
+        }
+      }
+    });
+
+    body.querySelectorAll('.close-btn').forEach(b=>b.onclick=()=>{ const idx=b.dataset.i; if(confirm('Clear this medicine?')){ prescriptionData.medicines[idx]={brand:'',strenth:'',generic:'',dose:'',duration:'',remark:''}; openModal('Medicines'); }});
+
+    document.getElementById('modalSaveBtn').onclick = ()=>{ closeModal(); renderPrescription(); };
+
+  }
+  document.getElementById('modal').style.display='flex';
+}
+
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+function mapKey(type){ return type==='Chief Complain'?'CO':type==='Patient History'?'HO':type==='On Examinations'?'OE':type==='উপদেশ'?'Upodesh':type }
+
+// --- History (localStorage) ---
+function savePrescription(){
+  if(!patientInfo.name){ alert('প্রথমে Patient Info পূরণ করুন'); return; }
+  const obj = { patient:patientInfo, prescription: JSON.parse(JSON.stringify(prescriptionData)), timestamp:new Date().toISOString() };
+  const hist = JSON.parse(localStorage.getItem('prescriptionHistory')||'[]');
+  hist.unshift(obj);
+  localStorage.setItem('prescriptionHistory', JSON.stringify(hist));
+  alert('Saved to History');
+  renderHistory();
+}
+
+function renderHistory(list){
+  const hist = list || JSON.parse(localStorage.getItem('prescriptionHistory')||'[]');
+  const el = document.getElementById('historyList'); el.innerHTML='';
+  if(hist.length===0){ el.innerHTML='<div class="small">কোনো রেকর্ড নেই</div>'; return; }
+  hist.forEach((it,idx)=>{
+    const d = new Date(it.timestamp).toLocaleString('bn-BD');
+    const div = document.createElement('div'); div.style.padding='8px'; div.style.borderBottom='1px solid #eef3f6';
+    div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${escapeHtml(it.patient.name||'-')}</strong><div class="small">Age: ${escapeHtml(it.patient.age||'-')} | ${d}</div></div><div style="display:flex;gap:6px"><button class='btn' onclick='viewHistory(${idx})'>View</button><button style="background:#c33;color:#fff;border:none;padding:6px 8px;border-radius:6px" onclick='deleteHistory(${idx})'>Delete</button></div></div>`;
+    el.appendChild(div);
+  });
+}
+			function viewHistory(i){ const hist = JSON.parse(localStorage.getItem('prescriptionHistory')||'[]'); const item = hist[i]; if(!item) return; patientInfo = item.patient; // deep copy prescription
+			  Object.assign(prescriptionData, item.prescription); fillPatientForm(patientInfo); renderPrescription(); }
+			function deleteHistory(i){ if(!confirm('মুছে ফেলতে চান?')) return; const hist = JSON.parse(localStorage.getItem('prescriptionHistory')||'[]'); hist.splice(i,1); localStorage.setItem('prescriptionHistory', JSON.stringify(hist)); renderHistory(); }
+			function searchHistory(){
+  const input = document.getElementById('historySearch');
+  const q = input.value.trim().toLowerCase();
+
+  const hist = JSON.parse(localStorage.getItem('prescriptionHistory') || '[]');
+
+  // 🔴 যদি সার্চ বক্স খালি থাকে → সব দেখাবে
+  if(q === ''){
+    renderHistory(hist);
+    return;
+  }
+
+  const filtered = hist.filter(it => {
+    const name = (it.patient?.name || '').toString().toLowerCase();
+    return name.includes(q);
+  });
+
+  renderHistory(filtered);
+}
+
+
+
+// --- Print ---
+								function printPrescription() {
+								  if (!patientInfo.name) {
+									alert('Patient Info পূরণ করুন');
+									return;
+								  }
+
+								  const hasMedicine =
+									prescriptionData.medicines &&
+									prescriptionData.medicines.some(m => m.brand && m.brand.trim() !== '');
+
+								 function buildPrintSection(title, arr) {
+  if (!Array.isArray(arr)) return '';
+
+  // 🔴 ফাঁকা / × / null বাদ দিচ্ছি
+  const clean = arr
+    .map(v => (v ?? '').toString().trim())
+    .filter(v => v !== '' && v !== '×');
+
+  // 🔴 কিছুই না থাকলে পুরো সেকশন বাদ
+  if (clean.length === 0) return '';
+
+  return `
+    <div style="margin-bottom:10px;">
+      <div class="section-title">${title}</div>
+      ${arrToStr(clean)}
+    </div>
+  `;
+}
+
+
+
+
+								  // Collect Left Side (CO, HO, OE etc.)
+								  const problemList = `
+								  ${buildPrintSection('*Chief Complain', prescriptionData.selectedCO)}
+								  ${buildPrintSection('*Patient History', prescriptionData.selectedHO)}
+								  ${buildPrintSection('*On Examinations', prescriptionData.selectedOE)}
+								  ${buildPrintSection('*Diagnosis', prescriptionData.selectedDiagnosis)}
+								  ${buildPrintSection('*Investigation', prescriptionData.selectedInvestigation)}
+								  ${buildPrintSection('*Endoscopy', prescriptionData.selectedEndoscopy)}
+								  ${buildPrintSection('*উপদেশ', prescriptionData.selectedUpodesh)}
+								`;
+
+
+
+								  // --- Build Medicines Table ---
+let medRows = '';
+
+prescriptionData.medicines.forEach((m, i) => {
+  if (m.brand && m.brand.trim() !== '') {
+    medRows += `
+      <tr>
+        <td style="border:1px solid #333; padding:6px; text-align:center;">${i + 1}</td>
+        <td style="border:1px solid #333; padding:6px;">${m.brand}</td>
+        <td style="border:1px solid #333; padding:6px;">${m.strenth}</td>
+        <td style="border:1px solid #333; padding:6px;">${m.generic}</td>
+        <td style="border:1px solid #333; padding:6px;">${m.dose}</td>
+        <td style="border:1px solid #333; padding:15px;">${m.duration}</td>
+        <td style="border:1px solid #333; padding:15px;">${m.remark}</td>
+      </tr>
+    `;
+  }
+});
+
+// 🔴 যদি কোনো row-ই না থাকে → table পুরো বাদ
+let medTable = '';
+if (medRows !== '') {
+  medTable = `
+    <table style="width:100%; border-collapse:collapse; font-size:14px; margin-top:10px;">
+      <thead>
+        <tr>
+          <th style="border:1px solid #333; padding:6px; width:40px;">No.</th>
+          <th style="border:1px solid #333; padding:6px;">Brand</th>
+          <th style="border:1px solid #333; padding:6px;">Strength</th>
+          <th style="border:1px solid #333; padding:6px;">Generic</th>
+          <th style="border:1px solid #333; padding:6px;">Dose</th>
+          <th style="border:1px solid #333; padding:15px;">Days</th>
+          <th style="border:1px solid #333; padding:15px;">Remark</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${medRows}
+      </tbody>
+    </table>
+  `;
+}
+
+										// ======================
+										// MAIN PRINT HTML
+										// ======================
+
+										const html = `
+										<div class="print-page">
+
+										<style>
+										  @media print {
+											@page {
+											  size: Legal;
+											  margin: 0;
+											}
+
+											body {
+											  margin: 0;
+											  font-family: "Times New Roman", Arial, sans-serif;
+											}
+
+											.section-title {
+											  font-weight: bold;
+											  font-size: 20px;
+											  margin-bottom: 4px;
+											}
+
+											.print-page {
+											  padding: 25px;
+											  padding-left: 10px;        /* ✅ বাম পাশ কাছাকাছি আনা */
+											  display: flex;
+											  flex-direction: column;
+											  min-height: 13.9in;
+											  box-sizing: border-box;
+											  margin-left: 0;            /* ✅ বাড়তি বাম মার্জিন বাদ */
+											}
+
+											.print-body {
+											  display: flex;
+											  gap: 20px;
+											  flex: 1;
+											}
+
+											.body-left {
+											  width: 28%;
+											  border-right: 1px solid #333;
+											  padding-right: 15px;
+											  font-size: 14px;
+											}
+
+											.body-right {
+											  width: 72%;
+											  padding-left: 15px;
+											  font-size: 14px;
+											}
+
+											.footer {
+											  margin-top: 60px;
+											  display: flex;
+											  justify-content: flex-end;
+											  padding-right: 40px;
+											}
+
+											.sign-box {
+											  text-align: center;
+											  font-size: 14px;
+											}
+
+											.address-box {
+											  border-top: 2px solid #000;
+											  margin-top: 40px;
+											  padding-top: 10px;
+											  text-align: center;
+											  font-size: 14px;
+											  line-height: 20px;
+											  font-weight: bold;
+											}
+
+											.patient-info {
+											  font-size: 15px;
+											  margin-bottom: 12px;
+											  padding: 8px 0;
+											  border-bottom: 1px dashed #555;
+											  line-height: 20px;
+											}
+
+											.prescription-header {
+											  display: flex;
+											  justify-content: space-between;
+											  align-items: flex-start;
+											  border-top: 2px solid #000;
+											  padding-top: 8px;
+											  margin-top: 10px;
+											  font-size: 14px;
+											}
+
+											.header-left {
+											  width: 65%;
+											  line-height: 1.4;
+											}
+
+											.header-right {
+											  width: 35%;
+											  text-align: right;
+											  line-height: 1.4;
+											}
+										  }
+										</style>
+
+										<!-- === PRESCRIPTION HEADER === -->
+											<div class="print-header" style="
+											  border-bottom:2px solid #000;
+											  padding-bottom:8px;
+											  margin-bottom:12px;
+											  font-family: 'Times New Roman', serif;
+											">
+
+											  <!-- TOP LINE -->
+											  <div style="text-align:center; color:#F4F9FF; font-size:18px; font-weight:bold; margin-bottom:6px;">
+												
+												
+											  </div>
+
+											  <!-- MAIN HEADER -->
+											  <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+
+												<!-- LEFT (BANGLA) -->
+												<div style="width:48%; font-size:16px; line-height:1.4;">
+												  <div style="font-weight:bold; color:#003366;">মোঃ ফরহাদ হোসাইন</div>
+												  <div>এমবিবিএস, বিসিএস (স্বাস্থ্য)</div>
+												  <div>এমআরসিপি (ইউকে), এমডি (ইন্টারনাল মেডিসিন)</div>
+												  <div>এমএসিপি(আমেরিকা), এফসিপিএস (শেষপর্ব)</div>
+												  <div style="font-weight:bold; color:#b30000;">মেডিকেল অফিসার</div>
+												  <div>মেডিকেল কলেজ হাসপাতাল</div>
+												  <div>বিএমডিসি রেজিঃ নংঃ এ ১*****</div>
+												  <div style="font-weight:bold; color:#b30000;">মেডিসিন বিশেষজ্ঞ</div>
+												</div>
+												<div class="header-middle" style="text-align:center;">
+												<img src="picture/farh.jpg" alt="" style="width:90px;height:90px;border-radius:50%;">
+													  </div>
+												<!-- RIGHT (ENGLISH) -->
+												<div style="width:48%; font-size:16px; line-height:1.4; text-align:right;">
+												  <div style="font-weight:bold; color:#003366;">Dr. Md. Farhad Hossain</div>
+												  <div>MBBS, BCS (Health)</div>
+												  <div>MRCP (UK), MD (Internal Medicine)</div>
+												  <div>MACP (USA), FCPS (Final Part)</div>
+												  <div style="font-weight:bold; color:#b30000;">Medical Officer</div>
+												  <div> Medical College Hospital</div>
+												  <div>BMDC Reg. No.-A-1*****</div>
+												   <div style="font-weight:bold; color:#b30000;">Medicine Specialist</div>
+												</div>
+
+											  </div>
+											</div>
+
+    <!-- === PATIENT INFO === -->
+    <div class="patient-info">
+	  <strong>Patient ID:</strong> ${escapeHtml(patientInfo.id)} |
+      <strong>Patient:</strong> ${escapeHtml(patientInfo.name)} |
+	  <strong>Age:</strong> ${escapeHtml(patientInfo.age)} |
+      <strong>Gender:</strong> ${escapeHtml(patientInfo.gender)} |
+      <strong>Phone:</strong> ${escapeHtml(patientInfo.phone)} |
+      <strong>Address:</strong> ${escapeHtml(patientInfo.address)} |
+      <strong>Date:</strong> ${escapeHtml(patientInfo.date)} |
+     
+    </div>
+
+    <!-- === BODY === -->
+<div class="print-body">
+
+  <!-- LEFT SIDE -->
+  <div class="body-left">
+    ${problemList}
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div class="body-right">
+
+    <!-- ✅ Rx JUST BEFORE MEDICINE TABLE -->
+    <div style="
+      font-size:26px;
+      font-weight:bold;
+      margin-bottom:6px;
+      font-family:'Times New Roman', serif;
+    ">
+      ℞
+    </div>
+
+    <!-- MEDICINE TABLE -->
+    ${medTable}
+
+  </div>
+</div>
+
+    <!-- SIGNATURE -->
+								<div class="footer">
+								  <div class="next-visit">
+									(পরবর্তী সাক্ষাতঃ ........... দিন / সপ্তাহ /মাস পর। পরবর্তী সাক্ষাতের সময় ব্যবস্থাপত্র ও বিভিন্ন পরীক্ষার রিপোর্ট নিয়ে আসবেন।)  
+								  </div>
+
+								  
+								</div>
+
+								  <div class="prescription-header">
+								  
+								  <!-- LEFT : CHAMBER -->
+								  <div class="header-left">
+									<strong>চেম্বারঃ</strong><br>
+									<h1 style="margin:0; font-size:28px; color:#003366;">আমিন ডায়াগনস্টিক এন্ড মেডিকেল সার্ভিসেস</h1>
+									<div>কলেজ মোড়,কোর্ট পাড়া,কুষ্টিয়া</div>
+									<h2 style="margin:0; font-size:15px;color:#b30000;">সিরিয়ালের জন্য হটলাইনঃ ০১৯৭২-২৪৩৫১৪</h2>
+								  
+								  </div>
+
+								  <!-- RIGHT : VISITING TIME -->
+								  <div class="header-right">
+								  <h2 style="margin:0; font-size:18px; color:#0047ab;">রোগী দেখার সময়ঃ</h2>
+									<strong>প্রতিদিন দুপুর ১ টা- বিকাল ৫ টা পর্যন্ত</strong><br>
+									<div></div>
+								  </div>
+
+								</div>
+								  `;
+
+  const printWindow = window.open('', '', 'width=900,height=800');
+  printWindow.document.write(`<html><body>${html}</body></html>`);
+
+  printWindow.document.close();
+  printWindow.print();
+}
+
+
+
+
+function fillPatientForm(d){ document.getElementById('pId').value = d.id||''; document.getElementById('pName').value = d.name||''; document.getElementById('pAge').value = d.age||''; document.getElementById('pGender').value = d.gender||''; document.getElementById('pPhone').value = d.phone||''; document.getElementById('pAddress').value = d.address||''; document.getElementById('pDate').value = d.date||''; }
+
+// initial
+renderHistory(); renderPrescription();
+
+// expose some functions to global for buttons in generated html
+window.openModal = openModal; window.closeModal = closeModal; window.savePrescription = savePrescription; window.printPrescription = printPrescription; window.renderHistory = renderHistory; window.searchHistory = searchHistory; window.viewHistory = viewHistory; window.deleteHistory = deleteHistory;
+
+// License Expiry Lock
+(function(){
+  const expiry = new Date("2026-12-26");
+  const today = new Date();
+  if(today > expiry){
+    document.body.innerHTML = `
+      <div style="text-align:center;margin-top:100px;">
+        <h2>লাইসেন্সের সময়সীমা শেষ হয়েছে</h2>
+        <p>আপনার সফটওয়্যার আপডেট করতে অনুগ্রহ করে নির্মাতার সাথে যোগাযোগ করুন।</p>
+        <p>যোগাযোগ: 01325888301</p>
+      </div>
+    `;
+    throw new Error("License Expired");
+  }
+})();
+</script>
+
+
+          <div style="text-align:center; font-size:12px; color:#999; margin-top:20px; display:flex; justify-content:center; align-items:center; gap:8px;">
+
+          <!-- Small Profile Picture BEFORE © -->
+          <img src="picture/farhad1.jpg"
+          style="width:28px; height:28px; border-radius:50%; object-fit:cover; border:1px solid #ccc;" />
+
+          <!-- Text -->
+          <span style="font-weight:bold; color:black;">
+          © 2025 Md. Farhad Hossain. All rights reserved. | Contact: 01325888301
+          </span>
+
+          </div>
+
+
+
+							<!-- LOGIN POPUP -->
+<div id="loginOverlay">
+  <div class="loginBox">
+
+    <!-- ROUND IMAGE ICON -->
+    <div class="loginIcon">
+      <img src="picture/farhad1.jpg" alt="Doctor Logo">
+    </div>
+
+    <h2>Md. Farhad Hossain</h2>
+
+    <input type="text" id="username" placeholder="ইউজার নাম">
+    <input type="password" id="password" placeholder="পাসওয়ার্ড">
+
+    <button onclick="checkLogin()">Login</button>
+    <button class="cancelBtn" onclick="cancelLogin()">Cancel</button>
+
+    <p id="loginError"></p>
+  </div>
+</div>
+
+<style>
+/* Overlay */
+#loginOverlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+}
+
+/* Login Box */
+.loginBox{
+  background: #fff;
+  padding: 40px 30px 30px;
+  width: 340px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+  position: relative;
+}
+
+/* Icon Circle */
+.loginIcon{
+  width: 90px;
+  height: 90px;
+  background: #17a26b;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -85px auto 15px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  overflow: hidden;
+}
+
+/* Image inside icon */
+.loginIcon img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Title */
+.loginBox h2{
+  margin-bottom: 20px;
+  font-weight: bold;
+  color: #17a26b;
+}
+
+/* Inputs */
+.loginBox input{
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+/* Buttons */
+.loginBox button{
+  width: 100%;
+  padding: 10px;
+  background: #17a26b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.loginBox button:hover{
+  background: #128a5a;
+}
+
+/* Cancel Button */
+.cancelBtn{
+  margin-top: 8px;
+  background: #e74c3c !important;
+}
+
+.cancelBtn:hover{
+  background: #c0392b !important;
+}
+
+/* Error */
+#loginError{
+  color: red;
+  margin-top: 10px;
+  font-size: 14px;
+}
+</style>
+
+<script>
+// ===== License Lock System =====
+const allowedUser = "f";
+const allowedKey  = "f";
+
+function checkLogin(){
+  const user = document.getElementById("username").value.trim().toLowerCase();
+  const pass = document.getElementById("password").value.trim();
+  const error = document.getElementById("loginError");
+
+  if(!user || !pass){
+    error.innerText = "ইউজার নাম ও পাসওয়ার্ড দিন";
+    return;
+  }
+
+  if(user !== allowedUser || pass !== allowedKey){
+    error.innerHTML =
+      "ইউজার নাম বা পাসওয়ার্ড ভুল।<br>যোগাযোগ করুনঃ ০১৩২৫৮৮৮৩০১";
+    return;
+  }
+
+  // ✅ Login Success
+  document.getElementById("loginOverlay").style.display = "none";
+}
+
+// ❌ Cancel = Page Close
+function cancelLogin(){
+  window.open('', '_self');
+  window.close();
+
+  // Fallback (browser block করলে)
+  document.body.innerHTML = "";
+}
+</script>
+
+
+
+
+<script>
+
+
+function fullRefresh() {
+  // Clear all patient fields
+  document.getElementById('pId').value = '';
+  document.getElementById('pName').value = '';
+  document.getElementById('pAge').value = '';
+  document.getElementById('pGender').value = '';
+  document.getElementById('pPhone').value = '';
+  document.getElementById('pAddress').value = '';
+  document.getElementById('pDate').value = '';
+
+  // Reset patientInfo object
+  patientInfo = {};
+
+  // Reset all selected sections
+  prescriptionData.selectedCO = [];
+  prescriptionData.selectedHO = [];
+  prescriptionData.selectedOE = [];
+  prescriptionData.selectedDiagnosis = [];
+  prescriptionData.selectedInvestigation = [];
+  prescriptionData.selectedEndoscopy = [];
+  prescriptionData.selectedUpodesh = [];
+
+  // Reset 20 medicines
+  prescriptionData.medicines = Array.from({length:20},()=>({
+    brand:'',strenth:'',generic:'',dose:'',duration:'',remark:''
+  }));
+
+  // Refresh preview
+  renderPrescription();
+}
+
+
+document.getElementById('historySearch').addEventListener('keyup', function(e){
+  if(e.key === 'Enter'){
+    searchHistory();
+  }
+});
+
+
+
+</script>
+
+</body>
+</html>
